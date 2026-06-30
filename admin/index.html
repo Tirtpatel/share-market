@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AlphaPulse Admin Console</title>
+    <link rel="stylesheet" href="../frontend/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { padding: 40px; background-color: #0b0c10; font-family: 'Inter', sans-serif; overflow-y: auto; }
+        .admin-box { max-width: 600px; margin: 40px auto; }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="admin-box card">
+        <div class="card-title">AlphaPulse System Admin Console</div>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">View key mock database properties and reset seed values.</p>
+
+        <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;" id="metricsList">
+            <!-- Loaded dynamically -->
+            <div class="spinner" style="margin: 20px auto;"></div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="window.location.href='../frontend/index.html'">View Terminal</button>
+            <button class="btn btn-danger" id="resetSystemBtn">Reset System DB</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { getSystemMetrics, resetSystem } from '../backend/Admin%20API/adminApi.js';
+
+        function loadMetrics() {
+            try {
+                const metrics = getSystemMetrics();
+                document.getElementById('metricsList').innerHTML = `
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Registered Users</span>
+                        <strong>${metrics.totalUsers}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Pro Subscriptions</span>
+                        <strong>${metrics.proUsers}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Supported Stocks</span>
+                        <strong>${metrics.supportedStocks}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Active Alert Triggers</span>
+                        <strong>${metrics.totalActiveAlertsCount}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Total Transactions</span>
+                        <strong>${metrics.totalTransactionsCount}</strong>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById('metricsList').innerHTML = `<p style="color: var(--color-down);">${err.message}</p>`;
+            }
+        }
+
+        document.getElementById('resetSystemBtn').addEventListener('click', () => {
+            if (confirm("Reset all user database tables, transactions, alerts, and watchlists to seeded defaults?")) {
+                resetSystem();
+                loadMetrics();
+                alert("System database has been reset successfully!");
+            }
+        });
+
+        loadMetrics();
+        lucide.createIcons();
+    </script>
+</body>
+</html>

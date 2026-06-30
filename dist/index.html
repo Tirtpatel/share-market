@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaPulse | AI-Powered Stock Trading & Technical Analysis</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./index.css">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <!-- App Shell Container -->
+    <div class="app-container">
+        
+        <!-- Top Live Ticker Tape -->
+        <div class="ticker-tape" id="tickerTape">
+            <div class="ticker-content" id="tickerContent">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="activity" class="pulse-icon"></i>
+                    </div>
+                    <span class="logo-text">Alpha<span>Pulse</span></span>
+                </div>
+                
+                <nav class="nav-links" id="sidebarNav">
+                    <div class="nav-section-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin: 12px 16px 6px 16px; font-weight: 700;">Workspace</div>
+                    <a href="#home" class="nav-item active" data-view="home">
+                        <i data-lucide="home"></i> <span>Home</span>
+                    </a>
+                    <a href="#dashboard" class="nav-item" data-view="dashboard" id="navDashboard">
+                        <i data-lucide="layout-dashboard"></i> <span>Dashboard</span>
+                    </a>
+                    
+                    <div class="nav-section-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin: 12px 16px 6px 16px; font-weight: 700;">Markets & F&O</div>
+                    <a href="#market" class="nav-item" data-view="market">
+                        <i data-lucide="trending-up"></i> <span>Live Market</span>
+                    </a>
+                    <a href="#option-chain" class="nav-item" data-view="option-chain">
+                        <i data-lucide="layers"></i> <span>Option Chain</span>
+                    </a>
+                    <a href="#futures" class="nav-item" data-view="futures">
+                        <i data-lucide="repeat"></i> <span>Futures Chain</span>
+                    </a>
+                    <a href="#oi-analysis" class="nav-item" data-view="oi-analysis">
+                        <i data-lucide="bar-chart-3"></i> <span>Open Interest (OI)</span>
+                    </a>
+                    
+                    <div class="nav-section-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin: 12px 16px 6px 16px; font-weight: 700;">AI Lab & Scanner</div>
+                    <a href="#ai-scanner" class="nav-item" data-view="ai-scanner">
+                        <i data-lucide="radar"></i> <span>AI Scanner</span>
+                    </a>
+                    <a href="#ai-analysis" class="nav-item" data-view="ai-analysis">
+                        <i data-lucide="cpu"></i> <span>AI Analysis</span>
+                    </a>
+                    
+                    <div class="nav-section-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin: 12px 16px 6px 16px; font-weight: 700;">Trading & Portfolio</div>
+                    <a href="#details" class="nav-item" data-view="details">
+                        <i data-lucide="bar-chart-2"></i> <span>Trading Terminal</span>
+                    </a>
+                    <a href="#portfolio" class="nav-item" data-view="portfolio">
+                        <i data-lucide="briefcase"></i> <span>Portfolio</span>
+                    </a>
+                    <a href="#watchlist" class="nav-item" data-view="watchlist">
+                        <i data-lucide="bookmark"></i> <span>Watchlist</span>
+                    </a>
+                    <a href="#alerts" class="nav-item" data-view="alerts">
+                        <i data-lucide="bell"></i> <span>Alerts</span>
+                    </a>
+                    
+                    <div class="nav-section-title" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin: 12px 16px 6px 16px; font-weight: 700;">Extras</div>
+                    <a href="#learn" class="nav-item" data-view="learn">
+                        <i data-lucide="book-open"></i> <span>Learn</span>
+                    </a>
+                    <a href="#pricing" class="nav-item" data-view="pricing">
+                        <i data-lucide="credit-card"></i> <span>Pricing</span>
+                    </a>
+                </nav>
+
+                <!-- Sidebar Footer -->
+                <div class="sidebar-footer">
+                    <div id="authWidget">
+                        <!-- Login / Logged In profile widget loaded dynamically -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Panel Content -->
+            <main class="content-panel">
+                <!-- Top Header -->
+                <header class="header">
+                    <div class="header-search">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" placeholder="Search stocks (e.g. AAPL, TSLA)..." id="globalStockSearch">
+                        </div>
+                        <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <!-- Notification Trigger -->
+                        <div class="header-icon-btn notifications-trigger" id="notificationsBtn">
+                            <i data-lucide="bell"></i>
+                            <span class="notification-badge hidden" id="notifBadge"></span>
+                            
+                            <!-- Notifications Dropdown -->
+                            <div class="notifications-dropdown" id="notificationsDropdown">
+                                <h3>Alert Notifications</h3>
+                                <div class="notifications-list" id="notificationsList">
+                                    <p class="empty-notif">No new notifications</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Account Summary Balance -->
+                        <div class="balance-display hidden" id="headerBalanceDisplay">
+                            <span class="label">Demo Balance</span>
+                            <span class="value" id="headerBalanceValue">$0.00</span>
+                            <button class="add-funds-btn" id="addFundsBtn" title="Deposit Demo Funds">
+                                <i data-lucide="plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Page Workspace (Dynamic Views load here) -->
+                <div class="workspace" id="mainWorkspace">
+                    <!-- Loading View -->
+                    <div class="loading-view">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Alert Modal / Prompts -->
+    <div class="modal-overlay hidden" id="modalOverlay">
+        <div class="modal-box" id="modalBox">
+            <!-- Dynamic Modal Content -->
+        </div>
+    </div>
+
+    <!-- App Scripts (ES Modules) -->
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
